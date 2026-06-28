@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="uk" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ІС Центру інноваційного розвитку ІФНТУНГ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        [data-bs-theme="light"] {
+            --app-background: radial-gradient(at 0% 0%, rgba(0, 75, 135, 0.08) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(0, 114, 206, 0.08) 0px, transparent 50%), #f8f9fa;
+            --hero-gradient: linear-gradient(135deg, #004b87 0%, #0072ce 100%);
+        }
+        [data-bs-theme="dark"] {
+            --app-background: radial-gradient(at 0% 0%, rgba(0, 114, 206, 0.15) 0px, transparent 40%), #121212;
+            --hero-gradient: linear-gradient(135deg, #001f3d 0%, #003a6b 100%);
+        }
+        body { background: var(--app-background) !important; background-attachment: fixed !important; transition: 0.3s; }
+        .hero-section { background: var(--hero-gradient) !important; color: white; border-bottom: 5px solid #ffcc00; }
+        .card { transition: 0.3s; }
+        @media print {
+            body, .card { background: white !important; color: black !important; box-shadow: none !important; border: none !important; }
+            .hero-section { background: none !important; color: black !important; border-bottom: 2px solid black !important; padding: 20px 0 !important; }
+            .no-print, form, #addStandCard, #themeToggleBtn { display: none !important; }
+            .table th { background-color: #e9ecef !important; color: black !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            .badge { border: 1px solid #333; color: black !important; background: transparent !important; }
+        }
+    </style>
+</head>
+<body class="p-3 p-md-4">
+<div class="container-fluid max-w-6xl">
+    
+    <div class="p-4 mb-4 rounded-3 shadow-sm hero-section position-relative">
+        <button id="themeToggleBtn" class="btn btn-outline-light btn-sm position-absolute top-0 end-0 m-3" onclick="toggleTheme()">🌙 Темна тема</button>
+        <h1 class="display-6 fw-bold mb-2">Центр інноваційного розвитку ІФНТУНГ</h1>
+        <p class="mb-0 text-light opacity-75"><small>ІС обліку демонстраційних стендів, макетів та навчальних прототипів</small></p>
+    </div>
+
+    <div class="bg-body p-4 rounded shadow-sm mb-4 card border-0">
+        <div id="addStandCard" class="card mb-4 border shadow-sm">
+            <div class="card-header bg-body-tertiary fw-bold text-secondary" id="formHeader">
+                ➕ Створити новий запис
+            </div>
+            <div class="card-body bg-body">
+                <form id="addStandForm" class="row g-3">
+                    <input type="hidden" id="editId"> <div class="col-md-3"><input type="text" id="title" class="form-control" placeholder="Назва стенда" required></div>
+                    <div class="col-md-3"><input type="text" id="purpose" class="form-control" placeholder="Призначення" required></div>
+                    <div class="col-md-3"><input type="text" id="components" class="form-control" placeholder="Складові компоненти" required></div>
+                    <div class="col-md-3"><input type="text" id="responsible" class="form-control" placeholder="Відповідальний" required></div>
+                    <div class="col-md-12"><input type="text" id="instruction" class="form-control" placeholder="Коротка інструкція використання" required></div>
+                    
+                    <div class="col-md-4">
+                        <select id="theme" class="form-select" required>
+                            <option value="">Тематика...</option>
+                            <option value="Освітня">Освітня</option>
+                            <option value="Інноваційна">Інноваційна</option>
+                            <option value="Проєктна">Проєктна</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select id="condition" class="form-select">
+                            <option value="Справний">Справний</option>
+                            <option value="Потребує ремонту">Потребує ремонту</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select id="availability" class="form-select">
+                            <option value="Доступний">Доступний</option>
+                            <option value="Заброньований">Заброньований</option>
+                            <option value="Виданий">Виданий</option>
+                        </select>
+                    </div>
+                    <div class="col-12 text-end">
+                        <button type="button" class="btn btn-secondary d-none" id="cancelEditBtn" onclick="cancelEdit()">Скасувати</button>
+                        <button type="submit" class="btn btn-primary px-4" id="submitBtn">Зберегти</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-end mb-3 no-print">
+            <div class="w-25">
+                <select id="themeFilter" class="form-select" onchange="loadStands()">
+                    <option value="">Всі тематики</option>
+                    <option value="Освітня">Освітня</option>
+                    <option value="Інноваційна">Інноваційна</option>
+                    <option value="Проєктна">Проєктна</option>
+                </select>
+            </div>
+            <button class="btn btn-outline-success px-4" onclick="window.print()">📄 Звіт (PDF)</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle text-sm">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Назва</th><th>Призначення</th><th>Компоненти</th><th>Інструкція</th>
+                        <th>Тематика</th><th>Стан</th><th>Доступність</th><th>Відповідальний</th>
+                        <th class="text-center no-print">Дії</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const apiUrl = "http://127.0.0.1:8000/stands/";
+    let allStands = [];
+
+    function toggleTheme() {
+        const html = document.documentElement;
+        const newTheme = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-bs-theme', newTheme);
+        document.getElementById('themeToggleBtn').innerHTML = newTheme === 'dark' ? '☀️ Світла тема' : '🌙 Темна тема';
+        localStorage.setItem('appTheme', newTheme);
+    }
+    if(localStorage.getItem('appTheme')) document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('appTheme'));
+
+    async function loadStands() {
+        const theme = document.getElementById('themeFilter').value;
+        try {
+            const res = await fetch(theme ? `${apiUrl}?theme=${theme}` : apiUrl);
+            allStands = await res.json();
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = allStands.map(s => `
+                <tr>
+                    <td><b>${s.title}</b></td><td>${s.purpose}</td><td>${s.components}</td><td><small>${s.instruction}</small></td>
+                    <td><span class="badge text-bg-secondary">${s.theme}</span></td>
+                    <td><span class="badge ${s.condition === 'Справний' ? 'text-bg-success' : 'text-bg-danger'}">${s.condition}</span></td>
+                    <td><span class="badge ${s.availability === 'Доступний' ? 'text-bg-primary' : 'text-bg-warning'}">${s.availability}</span></td>
+                    <td>${s.responsible}</td>
+                    <td class="text-center no-print text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary" onclick="editStand(${s.id})">✏️</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteStand(${s.id})">✖</button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (e) {}
+    }
+
+    document.getElementById('addStandForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const id = document.getElementById('editId').value;
+        const data = {
+            title: document.getElementById('title').value, purpose: document.getElementById('purpose').value,
+            components: document.getElementById('components').value, instruction: document.getElementById('instruction').value,
+            theme: document.getElementById('theme').value, condition: document.getElementById('condition').value,
+            availability: document.getElementById('availability').value, responsible: document.getElementById('responsible').value
+        };
+
+        if (id) await fetch(`${apiUrl}${id}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+        else await fetch(apiUrl, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+
+        cancelEdit();
+        loadStands();
+    });
+
+    function editStand(id) {
+        const s = allStands.find(x => x.id === id);
+        if(!s) return;
+        document.getElementById('editId').value = s.id;
+        document.getElementById('title').value = s.title;
+        document.getElementById('purpose').value = s.purpose;
+        document.getElementById('components').value = s.components;
+        document.getElementById('instruction').value = s.instruction;
+        document.getElementById('theme').value = s.theme;
+        document.getElementById('condition').value = s.condition;
+        document.getElementById('availability').value = s.availability;
+        document.getElementById('responsible').value = s.responsible;
+        
+        document.getElementById('formHeader').innerHTML = "✏️ Редагувати запис";
+        document.getElementById('submitBtn').innerHTML = "Оновити";
+        document.getElementById('cancelEditBtn').classList.remove('d-none');
+        window.scrollTo(0,0);
+    }
+
+    function cancelEdit() {
+        document.getElementById('addStandForm').reset();
+        document.getElementById('editId').value = "";
+        document.getElementById('formHeader').innerHTML = "➕ Створити новий запис";
+        document.getElementById('submitBtn').innerHTML = "Зберегти";
+        document.getElementById('cancelEditBtn').classList.add('d-none');
+    }
+
+    async function deleteStand(id) {
+        if (confirm("Видалити?")) { await fetch(`${apiUrl}${id}`, { method: 'DELETE' }); loadStands(); }
+    }
+
+    window.onload = loadStands;
+</script>
+</body>
+</html>
